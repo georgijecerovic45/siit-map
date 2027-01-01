@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { countView } from './analytics'
-import { deptById, roomById } from './data/lookup'
+import { deptById, qrById, roomById } from './data/lookup'
 import { back, go, routePath, useRoute } from './router'
+import { tabTitle } from './tabTitle'
 import { parseFrom } from './state/store'
 import { useAppStore } from './state/store'
 import { AskButton, AssistantSheet } from './assistant/Assistant'
@@ -19,6 +20,21 @@ import { AboutScreen, DepartmentScreen, KeySheet } from './ui/Screens'
 // (index.html also preloads the chunk). The outline placeholder shows until the scene has drawn its first frame.
 const sceneChunk = import('./scene/BuildingScene')
 const BuildingScene = lazy(() => sceneChunk)
+
+const titleData = { roomById, deptById, qrById }
+
+/** Puts the open room, department, QR spot or route in the browser tab, in the chosen language. */
+function TabTitle() {
+  const route = useRoute()
+  const lang = useAppStore((s) => s.lang)
+  const selectedRoomId = useAppStore((s) => s.selectedRoomId)
+  const routeFrom = useAppStore((s) => s.route?.from ?? null)
+  const routeToId = useAppStore((s) => s.route?.toId ?? null)
+  useEffect(() => {
+    document.title = tabTitle(route, { selectedRoomId, routeFrom, routeToId }, lang, titleData)
+  }, [route, lang, selectedRoomId, routeFrom, routeToId])
+  return null
+}
 
 /** Applies the hash route to the app state and counts the view. */
 function RouteEffects() {
@@ -104,6 +120,7 @@ export default function App() {
         </div>
       </Suspense>
       <RouteEffects />
+      <TabTitle />
       <div className="chrome" inert={layer}>
         <TopBar />
         <Banner />
